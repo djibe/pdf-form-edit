@@ -18,15 +18,20 @@ AcroForm fields. Everything runs in the browser — the file never leaves the ma
 
 ## Commands
 
-| Command           | Purpose                                                        |
-| ----------------- | -------------------------------------------------------------- |
-| `npm install`     | Install dependencies.                                          |
-| `npm run dev`     | Dev server at <http://localhost:5173>.                         |
-| `npm run build`   | Static SPA output in `build/`.                                 |
-| `npm run preview` | Serve the production build.                                    |
-| `npm run check`   | `svelte-kit sync` + `svelte-check` (the type gate).            |
-| `npm test`        | Vitest run, `node` environment.                                |
-| `npm run sample`  | Regenerate `static/sample-form.pdf`.                           |
+| Command             | Purpose                                                                  |
+| ------------------- | ------------------------------------------------------------------------ |
+| `npm install`       | Install dependencies.                                                    |
+| `npm run dev`       | Dev server at <http://localhost:5173>.                                   |
+| `npm run build`     | Static SPA output in `build/`.                                           |
+| `npm run preview`   | Serve the production build.                                              |
+| `npm run check`     | `svelte-kit sync` + `svelte-check` + TypeScript 7 `tsc` (the type gate). |
+| `npm run typecheck` | TypeScript 7 `tsc` only.                                                 |
+| `npm test`          | Vitest run, `node` environment.                                          |
+| `npm run sample`    | Regenerate `static/sample-form.pdf`.                                     |
+
+- `typescript` stays on 6 for SvelteKit and `svelte-check`; `@typescript/native` (an npm alias
+  to `typescript@7`) provides the TypeScript 7 `tsc`. Do not bump `typescript` itself to 7 until
+  SvelteKit supports the native compiler API.
 
 - No Prettier or ESLint is configured: match the surrounding file instead. Tabs in `src/`,
   `tests/` and `src/app.css`; 2-space indent in root `*.config.ts` and `tsconfig.json`. Single

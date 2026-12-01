@@ -34,7 +34,8 @@ npm install
 npm run dev        # http://localhost:5173
 npm run sample     # regenerate static/sample-form.pdf
 npm test           # unit + round-trip tests (vitest)
-npm run check      # svelte-check / TypeScript
+npm run check      # svelte-check + TypeScript 7 (tsc)
+npm run typecheck  # TypeScript 7 only (tsc)
 npm run build      # static SPA in build/
 npm run preview    # serve the production build
 ```
