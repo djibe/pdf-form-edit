@@ -43,6 +43,18 @@ npm run preview    # serve the production build
 
 The app is a client-only SPA (`ssr = false`) prerendered to a single `index.html`.
 
+## Deployment
+
+The app is hosted on Netlify as a static site and rebuilt automatically on every push
+to `main` and on every pull request. `netlify.toml` pins the settings:
+
+- build command: `npm run build`
+- publish directory: `build`
+- Node 22
+
+To deploy a fork, import the GitHub repository in the Netlify UI; there are no
+environment variables, server functions or external services to configure.
+
 ## How it works
 
 The editor keeps a plain-data model (`DocState`) as the single source of truth:
