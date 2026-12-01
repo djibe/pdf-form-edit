@@ -1,0 +1,29 @@
+{
+  "extends": "$app/tsconfig",
+  "include": [
+    "src",
+    "tests",
+    "scripts",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": [
+    "src/service-worker",
+    "node_modules"
+  ],
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "strict": true,
+    "allowJs": true,
+    "checkJs": false,
+    "types": [
+      "$app/types",
+      "node"
+    ],
+    "paths": {
+      "#lib/*": [
+        "./src/lib/*"
+      ]
+    }
+  }
+}
