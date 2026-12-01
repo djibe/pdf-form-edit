@@ -3,6 +3,7 @@ import type { DocState, FieldModel, FieldType, PageInfo, Rect, WidgetStyle } fro
 import {
 	createFieldModel,
 	duplicateFieldModel,
+	fieldValueSignature,
 	newId,
 	nextRadioOptionName,
 	nextRadioWidgetRect,
@@ -30,12 +31,17 @@ export class Editor {
 	#future: DocState[] = [];
 	#lastKey = '';
 	#lastAt = 0;
+	/** Value each field had when the PDF was loaded, so the overlay can tell what changed. */
+	#originalValues = new Map<string, string>();
 
 	load(pages: PageInfo[], fields: FieldModel[]): void {
 		this.#past = [];
 		this.#future = [];
 		this.#lastKey = '';
 		this.selection = null;
+		this.#originalValues = new Map(
+			fields.map((field) => [field.id, fieldValueSignature(field)])
+		);
 		this.doc = { pages, fields };
 		this.#syncFlags();
 	}
@@ -62,6 +68,14 @@ export class Editor {
 	pageBounds(pageIndex: number): Rect {
 		const page = this.doc.pages[pageIndex];
 		return page ? page.box : { x: 0, y: 0, width: 612, height: 792 };
+	}
+
+	/**
+	 * True when a field's value differs from the one in the source PDF (or the
+	 * field was created in the editor). The page overlay previews only those.
+	 */
+	valueChanged(field: FieldModel): boolean {
+		return this.#originalValues.get(field.id) !== fieldValueSignature(field);
 	}
 
 	widgetsOnPage(pageIndex: number): Array<{ field: FieldModel; widget: FieldModel['widgets'][number] }> {

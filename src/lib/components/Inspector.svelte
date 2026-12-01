@@ -481,9 +481,9 @@
 		{/if}
 
 		<p class="hint footer-hint">
-			Changes stay in the browser and are written when you export — the page shows the PDF's saved
-			appearance until then. Exporting rewrites the form definition, so existing digital signatures
-			will no longer be valid.
+			Changes stay in the browser and are written when you export — value edits preview live on the
+			page, other content keeps the PDF's saved appearance. Exporting rewrites the form definition,
+			so existing digital signatures will no longer be valid.
 		</p>
 	{:else}
 		<div class="inspector-head">

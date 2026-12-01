@@ -530,6 +530,75 @@ kbd {
 	pointer-events: none;
 }
 
+/* Opaque patch over the canvas's saved value so only the live one is visible. */
+.field-cover {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+/* Live preview of a field value; the canvas keeps the saved appearance until export. */
+.field-value {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	padding: 0 3px;
+	overflow: hidden;
+	pointer-events: none;
+	font-family: Helvetica, Arial, sans-serif;
+	line-height: 1.2;
+	color: #111111;
+}
+
+.field-value.align-center {
+	justify-content: center;
+}
+
+.field-value.align-right {
+	justify-content: flex-end;
+}
+
+.field-value.multiline,
+.field-value.lines {
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: flex-start;
+	padding: 2px 3px;
+}
+
+.field-value-text {
+	width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.field-value.multiline .field-value-text {
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+.field-value-line {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.field-check {
+	width: 70%;
+	height: 70%;
+	color: #111111;
+}
+
+.field-dot {
+	width: 45%;
+	height: 45%;
+	border-radius: 50%;
+	background: #111111;
+}
+
 /* Newly drawn fields have no PDF appearance yet, so label them in place. */
 .new-field-label {
 	max-width: calc(100% - 6px);

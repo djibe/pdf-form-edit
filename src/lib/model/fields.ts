@@ -180,3 +180,51 @@ export function describeValue(field: FieldModel): string {
 			return '';
 	}
 }
+
+/**
+ * Comparable snapshot of the value the source PDF holds. The overlay compares
+ * it against the current model to decide whether a live preview is needed.
+ */
+export function fieldValueSignature(field: FieldModel): string {
+	switch (field.type) {
+		case 'text':
+			return `text:${field.value ?? ''}`;
+		case 'checkbox':
+			return `check:${field.checked ? 1 : 0}`;
+		case 'radio':
+			return `radio:${field.value ?? ''}`;
+		case 'dropdown':
+		case 'optionlist':
+			return `choice:${(field.selected ?? []).join('\u001f')}`;
+		default:
+			return 'none';
+	}
+}
+
+export interface ValuePreview {
+	kind: 'text' | 'lines' | 'check' | 'dot';
+	/** Single-line content for text and dropdown fields. */
+	text?: string;
+	/** Selected values of an option list, one per line. */
+	lines?: string[];
+	/** Check boxes and radio widgets only: whether the control is set. */
+	active?: boolean;
+}
+
+/** What the page overlay paints inside a widget to preview its current value. */
+export function previewValue(field: FieldModel, widget: WidgetModel): ValuePreview | null {
+	switch (field.type) {
+		case 'text':
+			return { kind: 'text', text: field.value ?? '' };
+		case 'checkbox':
+			return { kind: 'check', active: Boolean(field.checked) };
+		case 'radio':
+			return { kind: 'dot', active: Boolean(widget.option) && field.value === widget.option };
+		case 'dropdown':
+			return { kind: 'text', text: (field.selected ?? []).join(', ') };
+		case 'optionlist':
+			return { kind: 'lines', lines: field.selected ?? [] };
+		default:
+			return null;
+	}
+}

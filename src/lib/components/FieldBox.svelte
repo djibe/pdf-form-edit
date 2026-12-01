@@ -3,6 +3,8 @@
 	import { boxToPdfRect, clampRect, cssDeltaToPdf, pdfRectToBox, type Box } from '#lib/pdf/coords';
 	import type { FieldModel, WidgetModel } from '#lib/pdf/types';
 	import type { Editor } from '#lib/model/editor.svelte';
+	import { previewValue } from '#lib/model/fields';
+	import { DEFAULT_BACKGROUND_COLOR, normalizeHexColor } from '#lib/pdf/color';
 
 	type Handle = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 	type GestureMode = 'move' | Handle;
@@ -46,6 +48,35 @@
 			return field.selected?.length ? field.selected.join(', ') : 'no selection';
 		}
 		return '';
+	});
+
+	// Only fields whose value differs from the loaded PDF (or that were created
+	// here) get a live value preview; everything else keeps the saved appearance.
+	const changed = $derived(Boolean(field.originalName) && editor.valueChanged(field));
+	const showValue = $derived(field.supported && (changed || !field.originalName));
+	const valuePreview = $derived(showValue ? previewValue(field, widget) : null);
+	const alignment = $derived(field.alignment ?? 'left');
+	const valueFontPx = $derived(
+		Math.max(
+			1,
+			(field.fontSize && field.fontSize > 0
+				? field.fontSize
+				: Math.min(widget.rect.height * 0.6, 12)) * viewport.scale
+		)
+	);
+	// Keep the original control outline visible when no background covers it.
+	const controlInset = $derived(
+		field.type === 'checkbox' || field.type === 'radio'
+			? Math.max(2, Math.min(shown.width, shown.height) * 0.18)
+			: 0
+	);
+	const coverFill = $derived(normalizeHexColor(widget.backgroundColor) ?? DEFAULT_BACKGROUND_COLOR);
+	const hasValueContent = $derived.by(() => {
+		const info = valuePreview;
+		if (!info) return false;
+		if (info.kind === 'text') return Boolean(info.text);
+		if (info.kind === 'lines') return Boolean(info.lines?.length);
+		return Boolean(info.active);
 	});
 
 	function clamp(value: number, min: number, max: number): number {
@@ -190,10 +221,52 @@
 	onpointercancel={onPointerCancel}
 	onkeydown={onKeyDown}
 >
+	{#if changed}
+		<div
+			class="field-cover"
+			style:inset="{controlInset}px"
+			style:background-color={coverFill}
+		></div>
+	{/if}
 	<div class="field-style-fill" style:background-color={previewBackground}></div>
 	<div class="field-style-border" style:border={previewBorder}></div>
-	<div class="field-content" style:text-align={field.alignment ?? 'left'}>
-		{#if !field.originalName}
+
+	{#if valuePreview}
+		<div
+			class="field-value"
+			class:align-center={alignment === 'center'}
+			class:align-right={alignment === 'right'}
+			class:multiline={valuePreview.kind === 'text' && Boolean(field.multiline)}
+			class:lines={valuePreview.kind === 'lines'}
+			style:font-size="{valueFontPx}px"
+			style:text-align={alignment}
+			aria-hidden="true"
+		>
+			{#if valuePreview.kind === 'text'}
+				<span class="field-value-text">{valuePreview.text}</span>
+			{:else if valuePreview.kind === 'lines'}
+				{#each valuePreview.lines ?? [] as line, index (index)}
+					<span class="field-value-line">{line}</span>
+				{/each}
+			{:else if valuePreview.kind === 'check' && valuePreview.active}
+				<svg class="field-check" viewBox="0 0 10 10">
+					<path
+						d="M2 5.3 4.1 7.6 8 2.6"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.6"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+				</svg>
+			{:else if valuePreview.kind === 'dot' && valuePreview.active}
+				<span class="field-dot"></span>
+			{/if}
+		</div>
+	{/if}
+
+	<div class="field-content" style:text-align={alignment}>
+		{#if !field.originalName && !hasValueContent}
 			<span class="new-field-label">{field.name}</span>
 		{/if}
 	</div>

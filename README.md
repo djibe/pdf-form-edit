@@ -15,7 +15,8 @@ Built with **SvelteKit 3 + Svelte 5 + TypeScript**, with
 - **Drag, resize, nudge**: pointer-based gestures on the page, plus arrow-key nudging
   (hold <kbd>Shift</kbd> for 10 pt steps) and exact point values in the inspector.
 - **Field properties**: name, tooltip, required / read-only flags, font size, text
-  alignment, multi-line, choice options, default value and selection.
+  alignment, multi-line, choice options, default value and selection. Value edits are
+  previewed live on the page as you type.
 - **Border and background**: border width and colour plus a background fill for every
   editable field type, previewed live on the page and written on export.
 - **Add and remove** fields of any editable type by drawing directly on a page.
@@ -73,8 +74,10 @@ fields are cheap, and export is a pure function of `(originalBytes, state)`.
 
 ## Known limitations
 
-- Page preview shows the PDF's saved appearance; edits are visible after export
-  (the inspector and selection badge show the live values).
+- The page still shows the PDF's saved appearance until a value changes. Changed values
+  are drawn in the overlay as an HTML approximation (the widget is covered with its
+  background colour, white when transparent, to hide the saved value), so the font and
+  automatic sizing can differ slightly from the export.
 - Widgets cannot be moved across pages, only within their page.
 - XFA forms are not edited (a warning is shown). AcroForm is required.
 - Encrypted PDFs may not export cleanly.
