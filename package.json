@@ -1,8 +1,10 @@
 {
   "name": "pdf-form-edit",
-  "private": true,
   "version": "0.1.0",
+  "description": "Webapp to edit, modify, delete, create forms and form fields in PDF files",
   "type": "module",
+  "author": "Jean-Baptiste FRON",
+  "license": "CC-BY-SA-4.0",
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
